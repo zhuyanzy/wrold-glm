@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遐想 - 清醒之蛋世界生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        #app {
+            display: flex;
+            height: 100vh;
+        }
+        
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+        
+        #world-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        #control-panel {
+            width: 350px;
+            background: rgba(22, 33, 62, 0.95);
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 2px solid #0f3460;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #e94560;
+        }
+        
+        h2 {
+            font-size: 18px;
+            margin: 20px 0 10px;
+            color: #e94560;
+            border-bottom: 1px solid #0f3460;
+            padding-bottom: 5px;
+        }
+        
+        .section {
+            margin-bottom: 20px;
+        }
+        
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        
+        .tag {
+            background: #0f3460;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .tag:hover {
+            background: #1a4a7a;
+            transform: translateY(-2px);
+        }
+        
+        .tag.active {
+            background: #e94560;
+            color: white;
+            border-color: #ff6b8a;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            background: linear-gradient(135deg, #e94560 0%, #c73659 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .slider-group {
+            margin: 15px 0;
+        }
+        
+        .slider-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #b0b0b0;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #0f3460;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e94560;
+            cursor: pointer;
+        }
+        
+        .info-box {
+            background: rgba(15, 52, 96, 0.5);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .seed-display {
+            font-family: 'Courier New', monospace;
+            background: #0f3460;
+            padding: 8px;
+            border-radius: 4px;
+            margin: 5px 0;
+            word-break: break-all;
+        }
+        
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            z-index: 1000;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">正在初始化世界生成器...</div>
+    <div id="app" class="hidden">
+        <div id="canvas-container">
+            <canvas id="world-canvas"></canvas>
+        </div>
+        <div id="control-panel">
+            <h1>遐想 - 清醒之蛋</h1>
+            <div class="info-box">
+                基于记忆标签的程序化世界生成系统<br>
+                使用GAN/扩散模型概念生成游戏环境
+            </div>
+            
+            <div class="info-box" id="debug-info" style="background: rgba(233, 69, 96, 0.2); font-size: 11px;">
+                <div id="status">状态: 初始化中...</div>
+            </div>
+            
+            <h2>记忆标签</h2>
+            <div class="section">
+                <div class="tag-container" id="memory-tags"></div>
+            </div>
+            
+            <h2>世界种子</h2>
+            <div class="section">
+                <div class="seed-display" id="current-seed">未生成</div>
+                <button id="generate-seed">生成新种子</button>
+                <button id="evolve-seed">演化种子</button>
+            </div>
+            
+            <h2>生成参数</h2>
+            <div class="section">
+                <div class="slider-group">
+                    <label>地形复杂度: <span id="complexity-value">0.5</span></label>
+                    <input type="range" id="complexity" min="0" max="1" step="0.1" value="0.5">
+                </div>
+                <div class="slider-group">
+                    <label>环境密度: <span id="density-value">0.5</span></label>
+                    <input type="range" id="density" min="0" max="1" step="0.1" value="0.5">
+                </div>
+                <div class="slider-group">
+                    <label>色彩丰富度: <span id="colorfulness-value">0.5</span></label>
+                    <input type="range" id="colorfulness" min="0" max="1" step="0.1" value="0.5">
+                </div>
+            </div>
+            
+            <h2>用户反馈</h2>
+            <div class="section">
+                <button id="like-world">👍 喜欢</button>
+                <button id="dislike-world">👎 不喜欢</button>
+                <button id="save-world">💾 保存世界</button>
+            </div>
+            
+            <h2>生成历史</h2>
+            <div class="section">
+                <div id="history-list"></div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

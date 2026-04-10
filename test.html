@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遐想 - 测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(22, 33, 62, 0.95);
+            border-radius: 8px;
+        }
+        h2 {
+            color: #e94560;
+        }
+        .success {
+            color: #4CAF50;
+        }
+        .error {
+            color: #f44336;
+        }
+        #canvas-test {
+            width: 100%;
+            height: 400px;
+            background: #0f3460;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>遐想 - 系统测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 记忆标签系统测试</h2>
+        <div id="tag-test">测试中...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 世界种子引擎测试</h2>
+        <div id="seed-test">测试中...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 程序化生成器测试</h2>
+        <div id="generator-test">测试中...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. WebGL渲染器测试</h2>
+        <canvas id="canvas-test"></canvas>
+        <div id="renderer-test">测试中...</div>
+    </div>
+    
+    <script type="module">
+        import { MemoryTagSystem } from './src/core/MemoryTagSystem.js';
+        import { WorldSeedEngine } from './src/core/WorldSeedEngine.js';
+        import { ProceduralGenerator } from './src/generation/ProceduralGenerator.js';
+        import { WorldRenderer } from './src/rendering/WorldRenderer.js';
+        
+        // 测试1: 记忆标签系统
+        try {
+            const tagSystem = new MemoryTagSystem();
+            const tags = tagSystem.getAllTags();
+            document.getElementById('tag-test').innerHTML = 
+                `<span class="success">✓ 成功</span> - 加载了 ${tags.length} 个标签`;
+        } catch (error) {
+            document.getElementById('tag-test').innerHTML = 
+                `<span class="error">✗ 失败</span> - ${error.message}`;
+        }
+        
+        // 测试2: 世界种子引擎
+        try {
+            const seedEngine = new WorldSeedEngine();
+            const tagSystem = new MemoryTagSystem();
+            const activeTags = [tagSystem.getAllTags()[0]];
+            const seed = seedEngine.generateSeedFromTags(activeTags);
+            document.getElementById('seed-test').innerHTML = 
+                `<span class="success">✓ 成功</span> - 生成种子: ${seed.hash}`;
+        } catch (error) {
+            document.getElementById('seed-test').innerHTML = 
+                `<span class="error">✗ 失败</span> - ${error.message}`;
+        }
+        
+        // 测试3: 程序化生成器
+        try {
+            const generator = new ProceduralGenerator();
+            const seedEngine = new WorldSeedEngine();
+            const tagSystem = new MemoryTagSystem();
+            const activeTags = [tagSystem.getAllTags()[0]];
+            const seed = seedEngine.generateSeedFromTags(activeTags);
+            const environment = generator.generateEnvironment(seed.parameters);
+            document.getElementById('generator-test').innerHTML = 
+                `<span class="success">✓ 成功</span> - 生成环境，地形大小: ${environment.terrain.heightMap.length}`;
+        } catch (error) {
+            document.getElementById('generator-test').innerHTML = 
+                `<span class="error">✗ 失败</span> - ${error.message}`;
+        }
+        
+        // 测试4: WebGL渲染器
+        try {
+            const canvas = document.getElementById('canvas-test');
+            const renderer = new WorldRenderer(canvas);
+            const generator = new ProceduralGenerator();
+            const seedEngine = new WorldSeedEngine();
+            const tagSystem = new MemoryTagSystem();
+            const activeTags = [tagSystem.getAllTags()[0]];
+            const seed = seedEngine.generateSeedFromTags(activeTags);
+            const environment = generator.generateEnvironment(seed.parameters);
+            
+            renderer.renderEnvironment(environment);
+            renderer.startAnimation();
+            
+            document.getElementById('renderer-test').innerHTML = 
+                `<span class="success">✓ 成功</span> - 渲染器已启动`;
+        } catch (error) {
+            document.getElementById('renderer-test').innerHTML = 
+                `<span class="error">✗ 失败</span> - ${error.message}`;
+            console.error('渲染器错误:', error);
+        }
+    </script>
+</body>
+</html>

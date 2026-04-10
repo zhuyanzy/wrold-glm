@@ -1,0 +1,33 @@
+{
+  "name": "reverie-world-generator",
+  "version": "1.0.0",
+  "description": "遐想（清醒之蛋）- 基于记忆标签的世界生成创造力系统",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "procedural-generation",
+    "world-generation",
+    "gan",
+    "diffusion-model",
+    "memory-tags",
+    "threejs",
+    "webgl"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.160.0",
+    "simplex-noise": "^4.0.1",
+    "alea": "^0.0.9"
+  },
+  "devDependencies": {
+    "@types/three": "^0.160.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.10"
+  }
+}
